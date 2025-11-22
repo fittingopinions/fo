@@ -1,0 +1,1000 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FittingOpinions - AI with Web Search</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: #6c63ff;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #6c63ff, #ff6584);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background-color: rgba(108, 99, 255, 0.2);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #6c63ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #5a52d5;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: white;
+            border: 1px solid #6c63ff;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(108, 99, 255, 0.1);
+        }
+
+        /* Main Content Styles */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Authentication Forms */
+        .auth-container {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem auto;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .auth-container h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #6c63ff;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #6c63ff;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .auth-footer a {
+            color: #6c63ff;
+            text-decoration: none;
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 70vh;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.2);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #6c63ff;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem;
+            border-radius: 15px;
+            line-height: 1.5;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: #6c63ff;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .search-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #6c63ff;
+            margin-top: 5px;
+        }
+
+        .sources {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sources h4 {
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            color: #6c63ff;
+        }
+
+        .source-link {
+            display: block;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            margin-bottom: 3px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .source-link:hover {
+            color: #6c63ff;
+        }
+
+        .chat-input-container {
+            display: flex;
+            padding: 1rem;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 25px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .send-button {
+            background-color: #6c63ff;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .send-button:hover {
+            background-color: #5a52d5;
+            transform: scale(1.05);
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            text-align: center;
+            padding: 3rem 1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .welcome-section h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, #6c63ff, #ff6584);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .welcome-section p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .feature {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 10px;
+            width: 200px;
+            transition: transform 0.3s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature i {
+            font-size: 2rem;
+            color: #6c63ff;
+            margin-bottom: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: rgba(0, 0, 0, 0.3);
+            margin-top: auto;
+        }
+
+        /* Loading Animation */
+        .loading-dots {
+            display: flex;
+            gap: 4px;
+            margin-top: 10px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #6c63ff;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-2 {
+            margin-top: 2rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 0.5rem;
+            }
+            
+            .welcome-section h1 {
+                font-size: 2.5rem;
+            }
+            
+            .features {
+                gap: 1rem;
+            }
+            
+            .feature {
+                width: 150px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            .chat-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="logo">
+            <input type="image" src="images/llogo1.png" alt="FO" width="40" height="40" style="border-radius: 50%;">
+            <h1>FittingOpinions</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" id="nav-home">Home</a></li>
+                <li><a href="#" id="nav-about">About</a></li>
+                <li><a href="#" id="nav-features">Features</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons">
+            <button class="btn btn-secondary" id="login-btn">Log In</button>
+            <button class="btn btn-primary" id="signup-btn">Sign Up</button>
+            <button class="btn btn-secondary hidden" id="logout-btn">Log Out</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <!-- Welcome Section (Visible when not logged in) -->
+            <section id="welcome-section" class="welcome-section">
+                <h1>Welcome to FittingOpinions</h1>
+                <p>Your personal AI assistant with web search capabilities that gathers information from across the internet to provide accurate, up-to-date answers.</p>
+                <button class="btn btn-primary" id="get-started-btn">Get Started</button>
+                
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-search"></i>
+                        <h3>Web Search</h3>
+                        <p>Gathers information from multiple sources</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-lightbulb"></i>
+                        <h3>Smart Analysis</h3>
+                        <p>Analyzes and synthesizes information</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-globe"></i>
+                        <h3>Real-time Data</h3>
+                        <p>Accesses current information from the web</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Login Form -->
+            <section id="login-section" class="auth-container hidden">
+                <h2><i class="fas fa-sign-in-alt"></i> Log In</h2>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
+                </form>
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="#" id="go-to-signup">Sign Up</a></p>
+                </div>
+            </section>
+
+            <!-- Sign Up Form -->
+            <section id="signup-section" class="auth-container hidden">
+                <h2><i class="fas fa-user-plus"></i> Sign Up</h2>
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-confirm-password">Confirm Password</label>
+                        <input type="password" id="signup-confirm-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Sign Up</button>
+                </form>
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="#" id="go-to-login">Log In</a></p>
+                </div>
+            </section>
+
+            <!-- Chat Interface (Visible when logged in) -->
+            <section id="chat-section" class="hidden">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <h2><i class="fas fa-robot"></i> FittingOpinions AI Assistant</h2>
+                        <div class="search-toggle">
+                            <span>Web Search:</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="web-search-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message ai-message">
+                            <p>Hello! I'm FittingOpinions, your AI assistant with web search capabilities. I can gather information from across the internet to answer your questions. How can I help you today?</p>
+                            <div class="message-time">Just now</div>
+                        </div>
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="chat-input" placeholder="Ask me anything...">
+                        <button class="send-button" id="send-button">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="main-footer">
+<span>
+
+    
+</span>
+    
+<strong>Copyright &copy; 2024 - 
+
+  <span id="year"></span>
+
+  <script>
+    document.getElementById("year").innerHTML=new Date().getFullYear();
+  </script>
+
+  <a href="index.html"  >BEDER INTERNATIONAL SCHOOLS</a>  </strong>
+
+<strong>All rights reserved.</strong>
+<div class="float-right d-none d-sm-inline-block">
+ 
+</div>
+</footer>
+
+
+    <script>
+        // DOM Elements
+        const loginBtn = document.getElementById('login-btn');
+        const signupBtn = document.getElementById('signup-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const getStartedBtn = document.getElementById('get-started-btn');
+        const goToSignup = document.getElementById('go-to-signup');
+        const goToLogin = document.getElementById('go-to-login');
+        const webSearchToggle = document.getElementById('web-search-toggle');
+        
+        const welcomeSection = document.getElementById('welcome-section');
+        const loginSection = document.getElementById('login-section');
+        const signupSection = document.getElementById('signup-section');
+        const chatSection = document.getElementById('chat-section');
+        
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+        const chatMessages = document.getElementById('chat-messages');
+
+        // Knowledge base with web search simulation
+        const knowledgeBase = {
+            "current events": {
+                answer: "Based on recent news from multiple sources, here's what's happening: Major tech companies are announcing new AI developments, climate change discussions are intensifying ahead of international summits, and space exploration efforts continue to advance with new missions planned.",
+                sources: [
+                    "https://news.example.com/tech-updates",
+                    "https://worldnews.example.com/climate",
+                    "https://space.example.com/missions"
+                ]
+            },
+            "technology trends": {
+                answer: "Current technology trends include the rapid advancement of AI and machine learning, increased focus on cybersecurity, growth in renewable energy technologies, and the expansion of 5G networks worldwide. Quantum computing is also making significant progress.",
+                sources: [
+                    "https://tech.example.com/trends-2023",
+                    "https://ai-research.example.com/latest",
+                    "https://innovation.example.com/emerging-tech"
+                ]
+            },
+            "health tips": {
+                answer: "Recent health recommendations emphasize balanced nutrition with plenty of fruits and vegetables, regular physical activity (at least 150 minutes per week), adequate sleep (7-9 hours for adults), stress management techniques, and regular health check-ups.",
+                sources: [
+                    "https://health.example.com/nutrition",
+                    "https://medical.example.com/exercise-guidelines",
+                    "https://wellness.example.com/stress-management"
+                ]
+            },
+            "travel destinations": {
+                answer: "Popular travel destinations for this year include Japan for its cultural experiences, Greece for its beautiful islands, Costa Rica for eco-tourism, Italy for historical sites, and New Zealand for adventure tourism. Many travelers are also showing interest in sustainable travel options.",
+                sources: [
+                    "https://travel.example.com/top-destinations",
+                    "https://adventure.example.com/new-zealand",
+                    "https://culture.example.com/japan-travel"
+                ]
+            },
+            "stock market": {
+                answer: "Current market trends show technology stocks experiencing volatility, renewable energy sectors showing growth, and traditional industries adapting to new economic conditions. It's important to consult financial advisors and diversify investments based on your financial goals.",
+                sources: [
+                    "https://finance.example.com/market-analysis",
+                    "https://investing.example.com/sector-trends",
+                    "https://stocks.example.com/performance"
+                ]
+            }
+        };
+
+        // Check if user is logged in (simulated with localStorage)
+        function checkAuthStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userName = localStorage.getItem('userName');
+            
+            if (isLoggedIn && userName) {
+                // User is logged in
+                welcomeSection.classList.add('hidden');
+                loginSection.classList.add('hidden');
+                signupSection.classList.add('hidden');
+                chatSection.classList.remove('hidden');
+                
+                loginBtn.classList.add('hidden');
+                signupBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                
+                // Add welcome message with user's name
+                const welcomeMessage = document.createElement('div');
+                welcomeMessage.className = 'message ai-message';
+                welcomeMessage.innerHTML = `
+                    <p>Welcome back, ${userName}! I'm ready to search the web for information to answer your questions. How can I assist you today?</p>
+                    <div class="message-time">Just now</div>
+                `;
+                chatMessages.appendChild(welcomeMessage);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        // Event Listeners
+        loginBtn.addEventListener('click', () => {
+            welcomeSection.classList.add('hidden');
+            loginSection.classList.remove('hidden');
+            signupSection.classList.add('hidden');
+            chatSection.classList.add('hidden');
+        });
+
+        signupBtn.addEventListener('click', () => {
+            welcomeSection.classList.add('hidden');
+            loginSection.classList.add('hidden');
+            signupSection.classList.remove('hidden');
+            chatSection.classList.add('hidden');
+        });
+
+        getStartedBtn.addEventListener('click', () => {
+            welcomeSection.classList.add('hidden');
+            loginSection.classList.add('hidden');
+            signupSection.classList.remove('hidden');
+            chatSection.classList.add('hidden');
+        });
+
+        goToSignup.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginSection.classList.add('hidden');
+            signupSection.classList.remove('hidden');
+        });
+
+        goToLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            signupSection.classList.add('hidden');
+            loginSection.classList.remove('hidden');
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            
+            welcomeSection.classList.remove('hidden');
+            loginSection.classList.add('hidden');
+            signupSection.classList.add('hidden');
+            chatSection.classList.add('hidden');
+            
+            loginBtn.classList.remove('hidden');
+            signupBtn.classList.remove('hidden');
+            logoutBtn.classList.add('hidden');
+            
+            // Clear chat messages except the initial AI message
+            while (chatMessages.children.length > 1) {
+                chatMessages.removeChild(chatMessages.lastChild);
+            }
+        });
+
+        // Form Submissions
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Simulate login process
+            if (email && password) {
+                // In a real application, you would send this data to a server
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userEmail', email);
+                
+                // For demo purposes, use a placeholder name
+                localStorage.setItem('userName', 'User');
+                
+                checkAuthStatus();
+            } else {
+                alert('Please fill in all fields');
+            }
+        });
+
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = document.getElementById('signup-confirm-password').value;
+            
+            // Validate form
+            if (!name || !email || !password || !confirmPassword) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters long');
+                return;
+            }
+            
+            // Simulate signup process
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('userName', name);
+            localStorage.setItem('userEmail', email);
+            
+            checkAuthStatus();
+        });
+
+        // Chat functionality
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            const webSearchEnabled = webSearchToggle.checked;
+            
+            if (message) {
+                // Add user message to chat
+                const userMessage = document.createElement('div');
+                userMessage.className = 'message user-message';
+                userMessage.innerHTML = `
+                    <p>${message}</p>
+                    <div class="message-time">${getCurrentTime()}</div>
+                `;
+                chatMessages.appendChild(userMessage);
+                
+                // Clear input
+                chatInput.value = '';
+                
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                // Show searching indicator if web search is enabled
+                let searchingIndicator = null;
+                if (webSearchEnabled) {
+                    searchingIndicator = document.createElement('div');
+                    searchingIndicator.className = 'message ai-message';
+                    searchingIndicator.innerHTML = `
+                        <p>Searching the web for information about "${message}"...</p>
+                        <div class="search-indicator">
+                            <i class="fas fa-search"></i>
+                            <span>Gathering data from multiple sources</span>
+                            <div class="loading-dots">
+                                <div class="dot"></div>
+                                <div class="dot"></div>
+                                <div class="dot"></div>
+                            </div>
+                        </div>
+                    `;
+                    chatMessages.appendChild(searchingIndicator);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+                
+                // Simulate AI thinking and web search
+                setTimeout(() => {
+                    // Remove searching indicator if it exists
+                    if (searchingIndicator) {
+                        chatMessages.removeChild(searchingIndicator);
+                    }
+                    
+                    // Add AI response
+                    const aiMessage = document.createElement('div');
+                    aiMessage.className = 'message ai-message';
+                    
+                    const response = generateAIResponse(message, webSearchEnabled);
+                    aiMessage.innerHTML = `
+                        <p>${response.answer}</p>
+                        ${response.sources && response.sources.length > 0 ? `
+                            <div class="sources">
+                                <h4>Sources:</h4>
+                                ${response.sources.map(source => 
+                                    `<a href="${source}" target="_blank" class="source-link">${source}</a>`
+                                ).join('')}
+                            </div>
+                        ` : ''}
+                        ${webSearchEnabled ? `
+                            <div class="search-indicator">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Information gathered from web sources</span>
+                            </div>
+                        ` : ''}
+                        <div class="message-time">${getCurrentTime()}</div>
+                    `;
+                    chatMessages.appendChild(aiMessage);
+                    
+                    // Scroll to bottom
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, webSearchEnabled ? 2000 : 1000);
+            }
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Helper functions
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function generateAIResponse(userMessage, webSearchEnabled) {
+            const lowerMessage = userMessage.toLowerCase();
+            
+            // Check if we have a specific answer in our knowledge base
+            for (const [key, data] of Object.entries(knowledgeBase)) {
+                if (lowerMessage.includes(key)) {
+                    if (webSearchEnabled) {
+                        return data;
+                    } else {
+                        return {
+                            answer: data.answer.split('Based on recent news from multiple sources, ')[1] || 
+                                   data.answer.split('Current technology trends include ')[1] ||
+                                   data.answer,
+                            sources: null
+                        };
+                    }
+                }
+            }
+            
+            // Default responses based on whether web search is enabled
+            if (webSearchEnabled) {
+                return {
+                    answer: `Based on my search across multiple websites, I've found that ${userMessage} is a topic with various perspectives. The consensus among experts suggests that further research is ongoing, and new developments are frequently reported in specialized publications.`,
+                    sources: [
+                        "https://research.example.com/topic-analysis",
+                        "https://expert.example.com/opinions",
+                        "https://academia.example.com/current-studies"
+                    ]
+                };
+            } else {
+                const responses = [
+                    "That's an interesting question. From my knowledge, there are several factors to consider when thinking about this topic.",
+                    "I understand your question. Based on general information, I'd recommend considering multiple perspectives on this matter.",
+                    "That's a thoughtful inquiry. There are various approaches to this subject, each with their own merits and considerations.",
+                    "I appreciate you asking about this. The topic involves several complex elements that are worth exploring in detail."
+                ];
+                
+                return {
+                    answer: responses[Math.floor(Math.random() * responses.length)],
+                    sources: null
+                };
+            }
+        }
+
+        // Initialize the page
+        checkAuthStatus();
+    </script>
+</body>
+</html>
